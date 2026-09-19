@@ -6,9 +6,12 @@ namespace InmobiliariaAdo.Models
     {
         public int Id { get; set; }
 
-        [Required(ErrorMessage = "El nombre del tipo es obligatorio")]
-        [StringLength(50, ErrorMessage = "Máximo 50 caracteres")]
+        [Required(
+            ErrorMessage = "El nombre del tipo es obligatorio")]
+        [StringLength(
+            50,
+            ErrorMessage = "Máximo 50 caracteres")]
         [Display(Name = "Tipo de Inmueble")]
-        public string Nombre { get; set; } = "";
+        public string Nombre { get; set; } = string.Empty;
     }
 }

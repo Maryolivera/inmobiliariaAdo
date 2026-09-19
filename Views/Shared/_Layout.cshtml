@@ -1,101 +1,224 @@
 ﻿<!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0" />
+
     <title>@ViewData["Title"] - InmobiliariaAdo</title>
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
-    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/InmobiliariaAdo.styles.css" asp-append-version="true" />
+
+    <link rel="stylesheet"
+          href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+
+    <link rel="stylesheet"
+          href="~/css/site.css"
+          asp-append-version="true" />
+
+    <link rel="stylesheet"
+          href="~/InmobiliariaAdo.styles.css"
+          asp-append-version="true" />
 </head>
+
 <body>
     @{
-        string ctrl = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
-        var avatar = Context.Session.GetString("Avatar");
+        string ctrl =
+            ViewContext.RouteData.Values["controller"]?.ToString()
+            ?? "";
+
+        var avatar =
+            Context.Session.GetString("Avatar");
+
+        var nombreUsuario =
+            User.FindFirst(
+                System.Security.Claims.ClaimTypes.GivenName
+            )?.Value
+            ?? User.Identity?.Name
+            ?? "Usuario";
+
+        var inicial =
+            !string.IsNullOrWhiteSpace(nombreUsuario)
+                ? nombreUsuario.Substring(0, 1).ToUpper()
+                : "U";
     }
+
     <header>
         <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
             <div class="container-fluid">
-                <a class="navbar-brand" asp-controller="Home" asp-action="Index">InmobiliariaAdo</a>
 
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar"
-                        aria-controls="mainNavbar" aria-expanded="false" aria-label="Toggle navigation">
+                <a class="navbar-brand"
+                   asp-controller="Home"
+                   asp-action="Index">
+                    InmobiliariaAdo
+                </a>
+
+                <button class="navbar-toggler"
+                        type="button"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#mainNavbar"
+                        aria-controls="mainNavbar"
+                        aria-expanded="false"
+                        aria-label="Abrir menú">
+
                     <span class="navbar-toggler-icon"></span>
                 </button>
 
-                <div id="mainNavbar" class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
+                <div id="mainNavbar"
+                     class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
+
                     <!-- Menú izquierdo -->
                     <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-                        <li class="nav-item">
-                            <a class="nav-link @(ctrl=="Home" ? "active text-primary" : "text-dark")"
-                               asp-controller="Home" asp-action="Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link @(ctrl=="Propietarios" ? "active text-primary" : "text-dark")"
-                               asp-controller="Propietarios" asp-action="Index">Propietarios</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link @(ctrl=="Inquilinos" ? "active text-primary" : "text-dark")"
-                               asp-controller="Inquilinos" asp-action="Index">Inquilinos</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link @(ctrl=="Inmuebles" ? "active text-primary" : "text-dark")"
-                               asp-controller="Inmuebles" asp-action="Index">Inmuebles</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link @(ctrl=="Contratos" ? "active text-primary" : "text-dark")"
-                               asp-controller="Contratos" asp-action="Index">Contratos</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link @(ctrl=="TipoInmueble" ? "active text-primary" : "text-dark")"
-                               asp-controller="TipoInmueble" asp-action="Index">Tipos de Inmueble</a>
-                        </li>
-                        <li class="nav-item">
-    <a class="nav-link text-dark" asp-controller="Inmuebles" asp-action="Libres">Inmuebles Libres por Fechas</a>
-</li>
 
-                        
+                        <li class="nav-item">
+                            <a class="nav-link @(ctrl == "Home"
+                                ? "active text-primary"
+                                : "text-dark")"
+                               asp-controller="Home"
+                               asp-action="Index">
+                                Home
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link @(ctrl == "Propietarios"
+                                ? "active text-primary"
+                                : "text-dark")"
+                               asp-controller="Propietarios"
+                               asp-action="Index">
+                                Propietarios
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link @(ctrl == "Inquilinos"
+                                ? "active text-primary"
+                                : "text-dark")"
+                               asp-controller="Inquilinos"
+                               asp-action="Index">
+                                Inquilinos
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link @(ctrl == "Inmuebles"
+                                ? "active text-primary"
+                                : "text-dark")"
+                               asp-controller="Inmuebles"
+                               asp-action="Index">
+                                Inmuebles
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link @(ctrl == "Contratos"
+                                ? "active text-primary"
+                                : "text-dark")"
+                               asp-controller="Contratos"
+                               asp-action="Index">
+                                Contratos
+                            </a>
+                        </li>
+
+                       
+
                     </ul>
 
-                    <!-- Menú derecho (auth) -->
-                    <ul class="navbar-nav">
-                        @if (User.Identity?.IsAuthenticated ?? false)
+                    <!-- Menú derecho -->
+                    <ul class="navbar-nav align-items-sm-center">
+
+                        @if (User.Identity?.IsAuthenticated == true)
                         {
                             <li class="nav-item d-flex align-items-center">
-                                @if (!string.IsNullOrEmpty(avatar))
+
+                                @if (!string.IsNullOrWhiteSpace(avatar))
                                 {
                                     <img src="~/avatars/@avatar"
-                                         alt="avatar"
+                                         alt="Avatar de @nombreUsuario"
                                          class="rounded-circle me-2"
-                                         width="30" height="30" />
+                                         style="
+                                            width: 32px;
+                                            height: 32px;
+                                            object-fit: cover;
+                                         "
+                                         onerror="
+                                            this.style.display='none';
+                                            this.nextElementSibling.style.display='inline-flex';
+                                         " />
+
+                                    <span class="rounded-circle bg-primary text-white
+                                                 align-items-center justify-content-center me-2"
+                                          style="
+                                            width: 32px;
+                                            height: 32px;
+                                            display: none;
+                                            font-weight: bold;
+                                          ">
+                                        @inicial
+                                    </span>
                                 }
+                                else
+                                {
+                                    <span class="rounded-circle bg-primary text-white
+                                                 d-inline-flex align-items-center
+                                                 justify-content-center me-2"
+                                          style="
+                                            width: 32px;
+                                            height: 32px;
+                                            font-weight: bold;
+                                          ">
+                                        @inicial
+                                    </span>
+                                }
+
                                 <span class="me-3">
-                                    @User.FindFirst(System.Security.Claims.ClaimTypes.GivenName)?.Value
+                                    @nombreUsuario
                                 </span>
                             </li>
+
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Usuarios" asp-action="Perfil">Perfil</a>
+                                <a class="nav-link text-dark"
+                                   asp-controller="Usuarios"
+                                   asp-action="Perfil">
+                                    Perfil
+                                </a>
                             </li>
+
                             <li class="nav-item">
-                                <form asp-controller="Cuenta" asp-action="Logout" method="post" class="d-inline">
+                                <form asp-controller="Cuenta"
+                                      asp-action="Logout"
+                                      method="post"
+                                      class="d-inline">
+
                                     @Html.AntiForgeryToken()
-                                    <button type="submit" class="btn btn-link nav-link text-dark">🚪 Logout</button>
+
+                                    <button type="submit"
+                                            class="btn btn-link nav-link text-dark">
+                                        🚪 Logout
+                                    </button>
                                 </form>
                             </li>
 
                             @if (User.IsInRole("Administrador"))
                             {
                                 <li class="nav-item">
-                                    <a class="nav-link text-dark" asp-controller="Usuarios" asp-action="Index">⚙️ Usuarios</a>
+                                    <a class="nav-link text-dark"
+                                       asp-controller="Usuarios"
+                                       asp-action="Index">
+                                        ⚙️ Usuarios
+                                    </a>
                                 </li>
                             }
                         }
                         else
                         {
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Cuenta" asp-action="Login">🔑 Login</a>
+                                <a class="nav-link text-dark"
+                                   asp-controller="Cuenta"
+                                   asp-action="Login">
+                                    🔑 Login
+                                </a>
                             </li>
                         }
+
                     </ul>
                 </div>
             </div>
@@ -110,15 +233,24 @@
 
     <footer class="border-top footer text-muted">
         <div class="container">
-            &copy; 2025 - InmobiliariaAdo - <a asp-controller="Home" asp-action="Privacy">Privacy</a>
+            &copy; 2025 - InmobiliariaAdo -
+            <a asp-controller="Home"
+               asp-action="Privacy">
+                Privacy
+            </a>
         </div>
     </footer>
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
+
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="~/js/site.js" asp-append-version="true"></script>
-    @await RenderSectionAsync("Scripts", required: false)
+
+    <script src="~/js/site.js"
+            asp-append-version="true">
+    </script>
+
+    @await RenderSectionAsync(
+        "Scripts",
+        required: false)
 </body>
-</html>
-
-
+</html> 

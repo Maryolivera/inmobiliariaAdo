@@ -1,109 +1,159 @@
-using Microsoft.AspNetCore.Mvc;
 using InmobiliariaAdo.Data;
 using InmobiliariaAdo.Models;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 
 namespace InmobiliariaAdo.Controllers
 {
+    [Authorize]
     public class TipoInmuebleController : Controller
     {
         private readonly TipoInmuebleRepositorio _repo;
 
-        public TipoInmuebleController(IConfiguration config)
+        // Recibe el repositorio que se utilizará para trabajar con los tipos de inmueble.
+        public TipoInmuebleController(
+            TipoInmuebleRepositorio repo)
         {
-            _repo = new TipoInmuebleRepositorio(config);
+            _repo = repo;
         }
 
-        // GET: TiposInmueble
+        // Muestra el listado de todos los tipos de inmueble.
         public async Task<IActionResult> Index()
         {
             var lista = await _repo.ListarAsync();
+
             return View(lista);
         }
 
-        // GET: TiposInmueble/Details/5
+        // Busca un tipo de inmueble por su Id y muestra sus datos.
         public async Task<IActionResult> Details(int id)
         {
             var tipo = await _repo.ObtenerPorIdAsync(id);
-            if (tipo == null) return NotFound();
+
+            if (tipo == null)
+                return NotFound();
+
             return View(tipo);
         }
 
-        // GET: TiposInmueble/Create
+        // Muestra el formulario para registrar un nuevo tipo de inmueble.
         public IActionResult Create()
         {
             return View();
         }
 
-        // POST: TiposInmueble/Create
+        // Guarda un nuevo tipo de inmueble después de validar su nombre.
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(TipoInmueble tipo)
+        public async Task<IActionResult> Create(
+            TipoInmueble tipo)
         {
-            if (ModelState.IsValid)
+            if (!ModelState.IsValid)
+                return View(tipo);
+
+            tipo.Nombre = tipo.Nombre.Trim();
+
+            if (await _repo.ExisteNombreAsync(tipo.Nombre))
             {
-                await _repo.CrearAsync(tipo);
-                return RedirectToAction(nameof(Index));
+                ModelState.AddModelError(
+                    nameof(TipoInmueble.Nombre),
+                    "Ya existe un tipo de inmueble con ese nombre."
+                );
+
+                return View(tipo);
             }
-            return View(tipo);
+
+            await _repo.CrearAsync(tipo);
+
+            return RedirectToAction(nameof(Index));
         }
 
-        // GET: TiposInmueble/Edit/5
+        // Busca un tipo de inmueble por su Id y muestra el formulario de edición.
         public async Task<IActionResult> Edit(int id)
         {
             var tipo = await _repo.ObtenerPorIdAsync(id);
-            if (tipo == null) return NotFound();
+
+            if (tipo == null)
+                return NotFound();
+
             return View(tipo);
         }
 
-        // POST: TiposInmueble/Edit/5
+        // Actualiza un tipo de inmueble después de validar su nombre.
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(TipoInmueble tipo)
+        public async Task<IActionResult> Edit(
+            int id,
+            TipoInmueble tipo)
         {
-            if (ModelState.IsValid)
+            if (id != tipo.Id)
+                return BadRequest();
+
+            if (!ModelState.IsValid)
+                return View(tipo);
+
+            tipo.Nombre = tipo.Nombre.Trim();
+
+            if (await _repo.ExisteNombreAsync(
+                    tipo.Nombre,
+                    tipo.Id))
             {
-                await _repo.ActualizarAsync(tipo);
-                return RedirectToAction(nameof(Index));
+                ModelState.AddModelError(
+                    nameof(TipoInmueble.Nombre),
+                    "Ya existe otro tipo de inmueble con ese nombre."
+                );
+
+                return View(tipo);
             }
-            return View(tipo);
+
+            var ok = await _repo.ActualizarAsync(tipo);
+
+            if (!ok)
+                return NotFound();
+
+            return RedirectToAction(nameof(Index));
         }
 
-        // GET: TiposInmueble/Delete/5
+        // Busca un tipo de inmueble y muestra la confirmación para eliminarlo.
+        [Authorize(Policy = "EsAdmin")]
         public async Task<IActionResult> Delete(int id)
         {
             var tipo = await _repo.ObtenerPorIdAsync(id);
-            if (tipo == null) return NotFound();
+
+            if (tipo == null)
+                return NotFound();
+
             return View(tipo);
         }
 
-        //POST: TiposInmueble/Delete/5
-       
-
-[HttpPost, ActionName("Delete")]
-[ValidateAntiForgeryToken]
-public async Task<IActionResult> DeleteConfirmed(int id)
-{
-    try
-    {
-        await _repo.EliminarAsync(id);
-        return RedirectToAction(nameof(Index));
-    }
-    catch (Exception ex)
-    {
-        if (ex.InnerException != null && ex.InnerException.Message.Contains("1451"))
+        // Elimina un tipo de inmueble si no está asociado a ningún inmueble.
+        [HttpPost]
+        [ActionName("Delete")]
+        [ValidateAntiForgeryToken]
+        [Authorize(Policy = "EsAdmin")]
+        public async Task<IActionResult> DeleteConfirmed(int id)
         {
-            // Error de clave foránea (no se puede eliminar porque está en uso)
-            TempData["ErrorMessage"] = "❌ No puedes eliminar este Tipo de Inmueble porque está siendo usado por un Inmueble.";
+            if (await _repo.TieneInmueblesAsync(id))
+            {
+                var tipo = await _repo.ObtenerPorIdAsync(id);
+
+                if (tipo == null)
+                    return NotFound();
+
+                ModelState.AddModelError(
+                    string.Empty,
+                    "No se puede eliminar este tipo de inmueble porque está siendo utilizado por uno o más inmuebles."
+                );
+
+                return View("Delete", tipo);
+            }
+
+            var ok = await _repo.EliminarAsync(id);
+
+            if (!ok)
+                return NotFound();
+
+            return RedirectToAction(nameof(Index));
         }
-        else
-        {
-            TempData["ErrorMessage"] = "⚠️ Ocurrió un error al intentar eliminar el Tipo de Inmueble.";
-        }
-
-        return RedirectToAction(nameof(Index));
-    }
-}
-
-
     }
 }

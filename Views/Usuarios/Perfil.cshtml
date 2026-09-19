@@ -2,33 +2,115 @@
 
 <h2>Mi Perfil</h2>
 
-<form asp-action="Perfil" asp-controller="Usuarios" method="post" enctype="multipart/form-data">
+@if (TempData["Msg"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["Msg"]
+    </div>
+}
+
+<form asp-action="Perfil"
+      asp-controller="Usuarios"
+      method="post"
+      enctype="multipart/form-data">
+
     <input type="hidden" asp-for="Id" />
 
     <div class="form-group">
         <label asp-for="Email"></label>
-        <input asp-for="Email" class="form-control" readonly />
+        <input asp-for="Email"
+               class="form-control"
+               readonly />
     </div>
 
     <div class="form-group">
         <label asp-for="Nombre"></label>
-        <input asp-for="Nombre" class="form-control" />
+        <input asp-for="Nombre"
+               class="form-control" />
     </div>
 
     <div class="form-group">
         <label asp-for="Apellido"></label>
-        <input asp-for="Apellido" class="form-control" />
+        <input asp-for="Apellido"
+               class="form-control" />
     </div>
 
     <div class="form-group">
         <label>Avatar</label>
-        <input type="file" name="avatar" class="form-control" />
+
+        <input type="file"
+               name="avatar"
+               accept="image/*"
+               class="form-control" />
+
         @if (!string.IsNullOrEmpty(Model.Avatar))
         {
-            <p>Actual: <img src="~/avatars/@Model.Avatar" alt="avatar" width="80" /></p>
-            <label><input type="checkbox" name="eliminarAvatar" value="true" /> Eliminar avatar</label>
+            <p class="mt-2">
+                Actual:
+                <img src="~/avatars/@Model.Avatar"
+                     alt="Avatar"
+                     width="80" />
+            </p>
+
+            <label>
+                <input type="checkbox"
+                       name="eliminarAvatar"
+                       value="true" />
+                Eliminar avatar
+            </label>
         }
     </div>
 
-    <button type="submit" class="btn btn-primary">Guardar</button>
+    <button type="submit"
+            class="btn btn-primary mt-2">
+        Guardar
+    </button>
+</form>
+
+<hr />
+
+<h4>Cambiar contraseña</h4>
+
+@if (TempData["ErrorClave"] != null)
+{
+    <div class="alert alert-danger">
+        @TempData["ErrorClave"]
+    </div>
+}
+
+<form asp-action="CambiarClavePerfil"
+      asp-controller="Usuarios"
+      method="post">
+
+    <div class="form-group">
+        <label>Contraseña actual</label>
+
+        <input type="password"
+               name="claveActual"
+               class="form-control"
+               autocomplete="current-password" />
+    </div>
+
+    <div class="form-group">
+        <label>Nueva contraseña</label>
+
+        <input type="password"
+               name="nuevaClave"
+               class="form-control"
+               autocomplete="new-password" />
+    </div>
+
+    <div class="form-group">
+        <label>Confirmar nueva contraseña</label>
+
+        <input type="password"
+               name="confirmarClave"
+               class="form-control"
+               autocomplete="new-password" />
+    </div>
+
+    <button type="submit"
+            class="btn btn-warning mt-2">
+        Cambiar contraseña
+    </button>
 </form>

@@ -1,12 +1,19 @@
 @model IEnumerable<InmobiliariaAdo.Models.Propietario>
+
 @{
     ViewData["Title"] = "Propietarios";
+
+    int paginaActual = ViewBag.PaginaActual ?? 1;
+    int totalPaginas = ViewBag.TotalPaginas ?? 1;
 }
 
 <h1>Propietarios</h1>
 
 <p>
-    <a asp-action="Create" class="btn btn-success">+ Nuevo Propietario</a>
+    <a asp-action="Create"
+       class="btn btn-primary">
+        + Nuevo Propietario
+    </a>
 </p>
 
 <table class="table">
@@ -19,28 +26,81 @@
             <th></th>
         </tr>
     </thead>
-    <tbody>
-    @foreach (var item in Model)
-    {
-        <tr>
-            <td>@item.DNI</td>
-            <td>@item.Apellido</td>
-            <td>@item.Nombre</td>
-            <td>@item.Telefono</td>
-            <td>
-                <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-primary btn-sm">Editar</a>
-                <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-info btn-sm">Detalles</a>
 
-                @if (User.IsInRole("Administrador"))
-                {
-                    <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-danger btn-sm">Eliminar</a>
-                }
-                else
-                {
-                    <span class="text-muted">🔒 Eliminar</span>
-                }
-            </td>
-        </tr>
-    }
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.DNI</td>
+                <td>@item.Apellido</td>
+                <td>@item.Nombre</td>
+                <td>@item.Telefono</td>
+
+                <td>
+                    <a asp-action="Edit"
+                       asp-route-id="@item.Id"
+                       class="btn btn-primary btn-sm">
+                        Editar
+                    </a>
+
+                    <a asp-action="Details"
+                       asp-route-id="@item.Id"
+                       class="btn btn-info btn-sm">
+                        Detalles
+                    </a>
+
+                    @if (User.IsInRole("Administrador"))
+                    {
+                        <a asp-action="Delete"
+                           asp-route-id="@item.Id"
+                           class="btn btn-danger btn-sm">
+                            Eliminar
+                        </a>
+                    }
+                    else
+                    {
+                        <span class="text-muted">
+                            🔒 Eliminar
+                        </span>
+                    }
+                </td>
+            </tr>
+        }
     </tbody>
 </table>
+
+@if (totalPaginas > 1)
+{
+    <nav aria-label="Paginación de propietarios">
+        <ul class="pagination">
+
+            <li class="page-item @(paginaActual == 1 ? "disabled" : "")">
+                <a class="page-link"
+                   asp-action="Index"
+                   asp-route-pagina="@(paginaActual - 1)">
+                    Anterior
+                </a>
+            </li>
+
+            @for (int pagina = 1; pagina <= totalPaginas; pagina++)
+            {
+                <li class="page-item @(pagina == paginaActual ? "active" : "")">
+                    <a class="page-link"
+                       asp-action="Index"
+                       asp-route-pagina="@pagina">
+                        @pagina
+                    </a>
+                </li>
+            }
+
+            <li class="page-item @(paginaActual == totalPaginas ? "disabled" : "")">
+                <a class="page-link"
+                   asp-action="Index"
+                   asp-route-pagina="@(paginaActual + 1)">
+                    Siguiente
+                </a>
+            </li>
+
+        </ul>
+    </nav>
+}

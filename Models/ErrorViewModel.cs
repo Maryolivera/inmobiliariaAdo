@@ -1,8 +1,12 @@
-namespace InmobiliariaAdo.Models;
-
-public class ErrorViewModel
+namespace InmobiliariaAdo.Models
 {
-    public string? RequestId { get; set; }
+    public class ErrorViewModel
+    {
+        // Guarda el identificador del error o de la solicitud.
+        public string? RequestId { get; set; }
 
-    public bool ShowRequestId => !string.IsNullOrEmpty(RequestId);
+        // Indica si existe un identificador para mostrar en la vista.
+        public bool ShowRequestId =>
+            !string.IsNullOrEmpty(RequestId);
+    }
 }

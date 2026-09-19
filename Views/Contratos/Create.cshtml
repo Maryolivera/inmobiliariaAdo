@@ -21,26 +21,43 @@
         </select>
         <span asp-validation-for="InquilinoId" class="text-danger"></span>
     </div>
+<div class="mb-3">
+    <label for="FechaInicio" class="form-label">
+        Fecha de inicio
+    </label>
 
-    <div class="mb-3">
-        <label asp-for="FechaInicio" class="form-label"></label>
-        <input asp-for="FechaInicio" type="date" class="form-control" />
-        <span asp-validation-for="FechaInicio" class="text-danger"></span>
-    </div>
+    <input type="date"
+           id="FechaInicio"
+           name="FechaInicio"
+           class="form-control"
+           required />
 
-    <div class="mb-3">
-        <label asp-for="FechaFin" class="form-label"></label>
-        <input asp-for="FechaFin" type="date" class="form-control" />
-        <span asp-validation-for="FechaFin" class="text-danger"></span>
-    </div>
+    <span asp-validation-for="FechaInicio"
+          class="text-danger"></span>
+</div>
 
+<div class="mb-3">
+    <label for="FechaFin" class="form-label">
+        Fecha de finalización
+    </label>
+
+    <input type="date"
+           id="FechaFin"
+           name="FechaFin"
+           class="form-control"
+           required />
+
+    <span asp-validation-for="FechaFin"
+          class="text-danger"></span>
+</div>
+   
     <div class="mb-3">
         <label asp-for="MontoMensual" class="form-label"></label>
         <input asp-for="MontoMensual" class="form-control" />
         <span asp-validation-for="MontoMensual" class="text-danger"></span>
     </div>
 
-    <button type="submit" class="btn btn-success">Guardar</button>
+    <button type="submit" class="btn btn-primary">Guardar</button>
     <a asp-action="Index" class="btn btn-secondary">Volver</a>
 </form>
 

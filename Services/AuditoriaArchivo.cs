@@ -30,6 +30,7 @@ namespace InmobiliariaAdo.Services
                 Usuario = usuario,
                 Fecha = DateTime.Now
             };
+            //lo convierte en JSON y lo agrega al final del archivo
             File.AppendAllText(ArchivoPagos,
                 JsonSerializer.Serialize(evt) + Environment.NewLine);
         }

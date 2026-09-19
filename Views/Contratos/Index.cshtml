@@ -1,54 +1,208 @@
 @model IEnumerable<InmobiliariaAdo.Models.Contrato>
+
 @{
     ViewData["Title"] = "Contratos";
+
+    var filtroActual =
+        ViewBag.FiltroActual as string ?? "Todos";
 }
 
 <h1>Contratos</h1>
 
-<p>
-    <a asp-action="Create" class="btn btn-success">+ Nuevo Contrato</a>
-</p>
+@if (TempData["Msg"] != null)
+{
+    <div class="alert alert-info">
+        @TempData["Msg"]
+    </div>
+}
 
-<table class="table">
-    <thead>
-        <tr>
-            <th>Inquilino</th>
-            <th>Inmueble</th>
-            <th>Monto</th>
-            <th>Fecha Inicio</th>
-            <th>Fecha Fin</th>
-            <th>Acciones</th>
-        </tr>
-    </thead>
-    <tbody>
-    @foreach (var item in Model)
-    {
-        <tr>
-            <td>@item.InquilinoNombre</td>
-            <td>@item.InmuebleNombre</td>
-            <td>@item.MontoMensual</td>
-            <td>@item.FechaInicio.ToShortDateString()</td>
-            <td>@item.FechaFin.ToShortDateString()</td>
-            <td>
-                <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-primary btn-sm">Editar</a>
-                <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-info btn-sm">Detalles</a>
+@if (ViewBag.MensajeFiltro != null)
+{
+    <div class="alert alert-info">
+        @ViewBag.MensajeFiltro
+    </div>
+}
 
-                <!-- Botón para ver los pagos del contrato -->
-                <a asp-controller="Pagos" asp-action="Index" asp-route-contratoId="@item.Id" class="btn btn-warning btn-sm">
-                    Pagos
-                </a>
+<div class="mb-3">
+    <a asp-action="Create"
+       class="btn btn-primary">
+        + Nuevo Contrato
+    </a>
+    <a asp-action="PorInmueble"
+   class="btn btn-outline-primary">
+    Contratos por inmueble
+</a>
+</div>
 
-                @if (User.IsInRole("Administrador"))
+<div class="mb-4 d-flex flex-wrap gap-1">
+
+    <a asp-action="Index"
+       class="btn @(filtroActual == "Todos"
+           ? "btn-secondary"
+           : "btn-outline-secondary")">
+        Todos
+    </a>
+
+    <a asp-action="Vigentes"
+       class="btn @(filtroActual == "Vigentes"
+           ? "btn-success"
+           : "btn-outline-success")">
+        Vigentes
+    </a>
+
+    <a asp-action="TerminanEn"
+       asp-route-dias="30"
+       class="btn @(filtroActual == "30"
+           ? "btn-primary"
+           : "btn-outline-primary")">
+        Terminan en 30 días o menos
+    </a>
+
+    <a asp-action="TerminanEn"
+       asp-route-dias="60"
+       class="btn @(filtroActual == "60"
+           ? "btn-primary"
+           : "btn-outline-primary")">
+        Terminan entre 31 y 60 días
+    </a>
+
+    <a asp-action="TerminanEn"
+       asp-route-dias="90"
+       class="btn @(filtroActual == "90"
+           ? "btn-primary"
+           : "btn-outline-primary")">
+        Terminan entre 61 y 90 días
+    </a>
+
+</div>
+
+@if (Model == null || !Model.Any())
+{
+    <div class="alert alert-warning">
+        No hay contratos para mostrar.
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+
+        <table class="table table-striped align-middle">
+
+            <thead>
+                <tr>
+                    <th>Inquilino</th>
+                    <th>Inmueble</th>
+                    <th>Monto mensual</th>
+                    <th>Fecha de inicio</th>
+                    <th>Fecha de fin</th>
+                    <th>Terminación anticipada</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                @foreach (var item in Model)
                 {
-                    <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-danger btn-sm">Eliminar</a>
-                }
-                else
-                {
-                    <span class="text-muted">🔒 Eliminar</span>
-                }
-            </td>
-        </tr>
-    }
-    </tbody>
-</table>
+                    <tr>
 
+                        <td>
+                            @item.InquilinoNombre
+                        </td>
+
+                        <td>
+                            @item.InmuebleNombre
+                        </td>
+
+                        <td>
+                            $ @item.MontoMensual.ToString("N2")
+                        </td>
+
+                        <td>
+                            @item.FechaInicio.ToShortDateString()
+                        </td>
+
+                        <td>
+                            @item.FechaFin.ToShortDateString()
+                        </td>
+
+                                                <td>
+                            @if (item.TerminacionAnticipada.HasValue)
+                            {
+                                <span class="badge bg-danger">
+                                    @(item.TerminacionAnticipada.Value.ToString("dd/MM/yyyy"))
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="text-muted">—</span>
+                            }
+                        </td>
+
+
+                        
+
+                        <td>
+                            <div class="d-flex flex-wrap gap-1">
+
+                                <a asp-action="Edit"
+                                   asp-route-id="@item.Id"
+                                   class="btn btn-primary btn-sm">
+                                    Editar
+                                </a>
+
+                                <a asp-action="Details"
+                                   asp-route-id="@item.Id"
+                                   class="btn btn-info btn-sm">
+                                    Detalles
+                                </a>
+
+                                <a asp-controller="Pagos"
+                                   asp-action="Index"
+                                   asp-route-contratoId="@item.Id"
+                                   class="btn btn-warning btn-sm">
+                                    Pagos
+                                </a>
+
+                                @if (!item.TerminacionAnticipada.HasValue)
+                                {
+                                    <a asp-action="Terminar"
+                                       asp-route-id="@item.Id"
+                                       class="btn btn-outline-danger btn-sm">
+                                        Terminar
+                                    </a>
+                                }
+
+                                <a asp-action="Renovar"
+                                   asp-route-id="@item.Id"
+                                   class="btn btn-outline-success btn-sm">
+                                    Renovar
+                                </a>
+
+                                @if (User.IsInRole("Administrador"))
+                                {
+                                    <a asp-action="Delete"
+                                       asp-route-id="@item.Id"
+                                       class="btn btn-danger btn-sm">
+                                        Eliminar
+                                    </a>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">
+                                        🔒 Eliminar
+                                    </span>
+                                }
+
+                            </div>
+                        </td>
+
+                    </tr>
+                }
+
+            </tbody>
+
+        </table>
+
+    </div>
+}

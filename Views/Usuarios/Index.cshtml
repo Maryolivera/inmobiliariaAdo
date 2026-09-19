@@ -31,19 +31,17 @@
             <td>@u.Apellido</td>
             <td>@u.Rol</td>
             <td>@(u.Activo ? "Sí" : "No")</td>
-<td>
-    @if (!string.IsNullOrEmpty(u.Avatar))
-    {
-        <img src="@Url.Content("~/avatars/" + u.Avatar)" 
-             alt="avatar" 
-             width="40" height="40" 
-             style="object-fit:cover;border-radius:50%;" />
-    }
-    else
-    {
-        <span class="text-muted">Sin avatar</span>
-    }
-</td>
+        <td>
+            @if (!string.IsNullOrEmpty(u.Avatar))
+            {
+                <img src="@Url.Content("~/avatars/" + u.Avatar)"
+                    alt=""
+                    width="40"
+                    height="40"
+                    style="object-fit:cover;border-radius:50%;"
+                    onerror="this.style.display='none'" />
+            }
+        </td>
 
 
             

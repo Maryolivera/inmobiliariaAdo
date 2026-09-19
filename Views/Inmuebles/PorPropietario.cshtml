@@ -1,0 +1,160 @@
+@model IEnumerable<InmobiliariaAdo.Models.Inmueble>
+
+@{
+    ViewData["Title"] = "Inmuebles por propietario";
+
+    int propietarioId =
+        Convert.ToInt32(ViewBag.PropietarioId);
+}
+
+<h1>Inmuebles por propietario</h1>
+
+<form asp-controller="Inmuebles"
+      asp-action="PorPropietario"
+      method="get"
+      class="row g-3 mb-4">
+
+    <div class="col-md-6">
+        <label for="propietarioId"
+               class="form-label">
+            Propietario
+        </label>
+
+        <select id="propietarioId"
+                name="propietarioId"
+                asp-items="ViewBag.Propietarios"
+                class="form-select">
+
+            <option value="0">
+                -- Seleccione un propietario --
+            </option>
+        </select>
+    </div>
+
+    <div class="col-md-6 align-self-end">
+        <button type="submit"
+                class="btn btn-primary">
+            Buscar
+        </button>
+
+        <a asp-controller="Inmuebles"
+           asp-action="PorPropietario"
+           class="btn btn-secondary">
+            Limpiar
+        </a>
+
+        <a asp-controller="Inmuebles"
+           asp-action="Index"
+           class="btn btn-outline-secondary">
+            Volver
+        </a>
+    </div>
+</form>
+
+@if (propietarioId == 0)
+{
+    <div class="alert alert-info">
+        Seleccione un propietario para consultar sus inmuebles.
+    </div>
+}
+else if (Model == null || !Model.Any())
+{
+    <div class="alert alert-warning">
+        El propietario seleccionado no tiene inmuebles registrados.
+    </div>
+}
+else
+{
+    <h4 class="mb-3">
+        Propietario: @ViewBag.PropietarioSeleccionado
+    </h4>
+
+    <table class="table table-striped table-bordered">
+        <thead>
+            <tr>
+                <th>Dirección</th>
+                <th>Uso</th>
+                <th>Tipo</th>
+                <th>Ambientes</th>
+                <th>Superficie</th>
+                <th>Precio</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.Direccion</td>
+
+                    <td>@item.Uso</td>
+
+                    <td>@item.TipoNombre</td>
+
+                    <td>@item.Ambientes</td>
+
+                    <td>@item.Superficie m²</td>
+
+                    <td>
+                        $ @item.Precio.ToString("N2")
+                    </td>
+
+                    <td>
+                        @if (item.Estado == "Disponible")
+                        {
+                            <span class="badge bg-success">
+                                Disponible
+                            </span>
+                        }
+                        else if (item.Estado == "Alquilado")
+                        {
+                            <span class="badge bg-primary">
+                                Alquilado
+                            </span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-secondary">
+                                Suspendido
+                            </span>
+                        }
+                    </td>
+
+                    <td>
+                        <a asp-controller="Inmuebles"
+                           asp-action="Details"
+                           asp-route-id="@item.Id"
+                           class="btn btn-info btn-sm">
+                            Detalles
+                        </a>
+
+                        <a asp-controller="Inmuebles"
+                           asp-action="Edit"
+                           asp-route-id="@item.Id"
+                           class="btn btn-primary btn-sm">
+                            Editar
+                        </a>
+
+                        @if (User.IsInRole("Administrador"))
+                        {
+                            <a asp-controller="Inmuebles"
+                               asp-action="Delete"
+                               asp-route-id="@item.Id"
+                               class="btn btn-danger btn-sm">
+                                Eliminar
+                            </a>
+                        }
+                        else
+                        {
+                            <span class="text-muted ms-1">
+                                🔒 Eliminar
+                            </span>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

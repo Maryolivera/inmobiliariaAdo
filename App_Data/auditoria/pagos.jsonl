@@ -1,3 +1,14 @@
 {"Tipo":"Pago","PagoId":7,"Accion":"creado","Usuario":"jefe@inmo.com","Fecha":"2025-09-22T02:50:58.6002351-03:00"}
 {"Tipo":"Pago","PagoId":8,"Accion":"creado","Usuario":"empleado@inmo.com","Fecha":"2025-09-22T03:02:04.6924361-03:00"}
 {"Tipo":"Pago","PagoId":8,"Accion":"anulado","Usuario":"jefe@inmo.com","Fecha":"2025-09-22T03:07:16.0285675-03:00"}
+{"Tipo":"Pago","PagoId":9,"Accion":"creado","Usuario":"admin@inmo.com","Fecha":"2026-07-21T19:22:52.602786-03:00"}
+{"Tipo":"Pago","PagoId":10,"Accion":"creado","Usuario":"admin@inmo.com","Fecha":"2026-07-21T19:46:28.1437415-03:00"}
+{"Tipo":"Pago","PagoId":11,"Accion":"creado","Usuario":"admin@inmo.com","Fecha":"2026-07-22T01:41:27.4320141-03:00"}
+{"Tipo":"Pago","PagoId":12,"Accion":"creado","Usuario":"admin@inmo.com","Fecha":"2026-07-22T12:38:17.2504834-03:00"}
+{"Tipo":"Pago","PagoId":13,"Accion":"creado","Usuario":"admin@inmo.com","Fecha":"2026-07-22T12:40:15.3164714-03:00"}
+{"Tipo":"Pago","PagoId":14,"Accion":"creado","Usuario":"admin@inmo.com","Fecha":"2026-07-22T12:41:21.7623536-03:00"}
+{"Tipo":"Pago","PagoId":14,"Accion":"anulado","Usuario":"admin@inmo.com","Fecha":"2026-07-22T12:57:16.8675304-03:00"}
+{"Tipo":"Pago","PagoId":15,"Accion":"creado","Usuario":"Carlitos G\u00F3mez","Fecha":"2026-07-22T15:44:50.0307229-03:00"}
+{"Tipo":"Pago","PagoId":11,"Accion":"anulado","Usuario":"Carlitos G\u00F3mez","Fecha":"2026-07-22T15:45:35.5202706-03:00"}
+{"Tipo":"Pago","PagoId":16,"Accion":"creado","Usuario":"Carlitos G\u00F3mez","Fecha":"2026-07-29T20:47:13.6140905-03:00"}
+{"Tipo":"Pago","PagoId":17,"Accion":"creado","Usuario":"Carlitos G\u00F3mez","Fecha":"2026-07-30T00:25:29.1705427-03:00"}

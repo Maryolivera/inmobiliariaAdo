@@ -1,19 +1,31 @@
 @model List<InmobiliariaAdo.Models.Pago>
-@{ ViewData["Title"] = "Pagos"; }
+
+@{
+    ViewData["Title"] = "Pagos";
+}
 
 <h1>Pagos</h1>
 
-@if (TempData["Msg"] != null) {
-    <div class="alert alert-success">@TempData["Msg"]</div>
+@if (TempData["Msg"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["Msg"]
+    </div>
 }
 
 <p>
-    <a asp-action="Create" asp-route-contratoId="@ViewBag.ContratoId" class="btn btn-primary">Nuevo Pago</a>
+    <a asp-action="Create"
+       asp-route-contratoId="@ViewBag.ContratoId"
+       class="btn btn-primary">
+        Nuevo Pago
+    </a>
 </p>
 
 @if (Model == null || !Model.Any())
 {
-    <p>No hay pagos cargados.</p>
+    <div class="alert alert-info">
+        No hay pagos cargados.
+    </div>
 }
 else
 {
@@ -26,35 +38,78 @@ else
                 <th>Detalle</th>
                 <th>Importe</th>
                 <th>Anulado</th>
-                <th style="width:260px;">Acciones</th>
+                <th style="width: 280px;">Acciones</th>
             </tr>
         </thead>
-        <tbody>
-        @foreach (var x in Model)
-        {
-            <tr class="@(x.Anulado ? "table-danger" : "")">
-                <td>@ViewBag.InquilinoNombre</td>
-                <td>@x.Numero</td>
-                <td>@x.FechaPago.ToString("dd/MM/yyyy")</td>
-                <td>@x.Detalle</td>
-                <td>$ @x.Importe</td>
-                <td>@(x.Anulado ? "Sí" : "No")</td>
-                <td>
-                    <!-- Siempre muestro Detalles -->
-                    <a asp-action="Details" asp-route-id="@x.Id" class="btn btn-sm btn-info me-2">Detalles</a>
 
-                    @if (!x.Anulado)
-                    {
-                        <a asp-action="Edit" asp-route-id="@x.Id" class="btn btn-sm btn-warning me-1">Editar</a>
-                        <a asp-action="Delete" asp-route-id="@x.Id" class="btn btn-sm btn-danger">Anular</a>
-                    }
-                    else
-                    {
-                        <span class="text-muted">🔒 Anulado</span>
-                    }
-                </td>
-            </tr>
-        }
+        <tbody>
+            @foreach (var x in Model)
+            {
+                <tr class="@(x.Anulado ? "table-danger" : "")">
+
+                    <td>
+                        @ViewBag.InquilinoNombre
+                    </td>
+
+                    <td>
+                        @x.Numero
+                    </td>
+
+                    <td>
+                        @x.FechaPago.ToString("dd/MM/yyyy")
+                    </td>
+
+                    <td>
+                        @x.Detalle
+                    </td>
+
+                    <td>
+                        $ @x.Importe.ToString("N2")
+                    </td>
+
+                    <td>
+                        @(x.Anulado ? "Sí" : "No")
+                    </td>
+
+                    <td>
+                        <a asp-action="Details"
+                           asp-route-id="@x.Id"
+                           class="btn btn-sm btn-info me-2">
+                            Detalles
+                        </a>
+
+                        @if (!x.Anulado)
+                        {
+                            <a asp-action="Edit"
+                               asp-route-id="@x.Id"
+                               class="btn btn-sm btn-warning me-1">
+                                Editar
+                            </a>
+
+                            @if (User.IsInRole("Administrador"))
+                            {
+                                <a asp-action="Delete"
+                                   asp-route-id="@x.Id"
+                                   class="btn btn-sm btn-danger">
+                                    Anular
+                                </a>
+                            }
+                            else
+                            {
+                                <span class="text-muted ms-1">
+                                    🔒 Anular
+                                </span>
+                            }
+                        }
+                        else
+                        {
+                            <span class="text-muted ms-1">
+                                🔒 Anulado
+                            </span>
+                        }
+                    </td>
+                </tr>
+            }
         </tbody>
     </table>
 }

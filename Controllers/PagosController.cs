@@ -1,144 +1,370 @@
 using InmobiliariaAdo.Data;
 using InmobiliariaAdo.Models;
-using Microsoft.AspNetCore.Mvc;
+using InmobiliariaAdo.Services;
 using Microsoft.AspNetCore.Authorization;
-using InmobiliariaAdo.Services; // 👈 para poder usar AuditoriaArchivo
-
+using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 
 namespace InmobiliariaAdo.Controllers
 {
-     [Authorize] // 🔒 restringido a usuarios logueados
+    [Authorize]
     public class PagosController : Controller
     {
         private readonly PagoRepositorio _repo;
-        public PagosController(PagoRepositorio repo) => _repo = repo;
+        private readonly ContratoRepositorio _repoContratos;
 
-        // GET /Pagos?contratoId=5
-
-
-        // GET /Pagos/Create?contratoId=5
-        public async Task<IActionResult> Create(int contratoId)
+        // Recibe los repositorios necesarios para trabajar con pagos y contratos.
+        public PagosController(
+            PagoRepositorio repo,
+            ContratoRepositorio repoContratos)
         {
-            var prox = await _repo.ObtenerSiguienteNumeroAsync(contratoId);
+            _repo = repo;
+            _repoContratos = repoContratos;
+        }
+
+         // Muestra el formulario para registrar un pago común o una multa.
+        public async Task<IActionResult> Create(
+            int contratoId,
+            bool multa = false)
+        {
+            var contrato =
+                await _repoContratos.ObtenerPorIdAsync(contratoId);
+
+            if (contrato == null)
+                return NotFound();
+
+            var siguienteNumero =
+                await _repo.ObtenerSiguienteNumeroAsync(contratoId);
+
             var pago = new Pago
             {
                 ContratoId = contratoId,
-                Numero = prox,
+                Numero = siguienteNumero,
                 FechaPago = DateTime.Today
             };
+
+            if (multa)
+            {
+                if (!contrato.TerminacionAnticipada.HasValue)
+                {
+                    TempData["Msg"] =
+                        "El contrato no tiene una terminación anticipada.";
+
+                    return RedirectToAction(
+                        "Details",
+                        "Contratos",
+                        new { id = contratoId });
+                }
+
+                pago.Detalle =
+                    "Multa por terminación anticipada";
+
+                pago.Importe =
+                    CalcularMulta(contrato);
+            }
+            else
+            {
+                // Un pago común siempre corresponde al alquiler mensual completo.
+                pago.Detalle = "Alquiler";
+                pago.Importe = contrato.MontoMensual;
+            }
+
+            ViewBag.EsMulta = multa;
+
             return View(pago);
         }
+           // Guarda un nuevo pago y registra quién lo creó.
+            [HttpPost]
+            [ValidateAntiForgeryToken]
+            public async Task<IActionResult> Create(
+                Pago pago,
+                bool multa = false)
+            {
+                var contrato =
+                    await _repoContratos.ObtenerPorIdAsync(
+                        pago.ContratoId);
 
+                if (contrato == null)
+                {
+                    ModelState.AddModelError(
+                        string.Empty,
+                        "El contrato indicado no existe.");
 
-        // POST /Pagos/Create
-       [HttpPost, ValidateAntiForgeryToken]
-public async Task<IActionResult> Create(Pago x)
-{
-    if (!ModelState.IsValid) return View(x);
+                    return View(pago);
+                }
 
-    // 1) Crear el pago en la BD
-    var id = await _repo.CrearAsync(x);
+                
+                // El servidor vuelve a calcularlo según el tipo de pago.
+                
+                ModelState.Remove(nameof(Pago.Importe));
 
-    // 2) Registrar en la auditoría quién lo creó
-    var userName = User.Identity?.Name ?? "Desconocido";
-    AuditoriaArchivo.RegistrarPago(id, "creado", userName);
+                if (multa)
+                {
+                    if (!contrato.TerminacionAnticipada.HasValue)
+                    {
+                        ModelState.AddModelError(
+                            string.Empty,
+                            "El contrato no tiene una terminación anticipada.");
+                    }
+                    else
+                    {
+                        pago.Detalle =
+                            "Multa por terminación anticipada";
 
-    // 3) Mensaje para mostrar en la UI
-    var info = await _repo.ObtenerResumenPagoAsync(id);
-    TempData["Msg"] = $"Pago N° {info.Numero} de {info.InquilinoNombre} registrado.";
+                        pago.Importe =
+                            CalcularMulta(contrato);
+                    }
+                }
+                else
+                {
+                    // El pago común debe ser por el alquiler mensual completo.
+                    pago.Importe =
+                        contrato.MontoMensual;
+                }
 
-    // 4) Redirigir al listado de pagos del contrato
-    return RedirectToAction(nameof(Index), new { contratoId = x.ContratoId });
-}
+                pago.Numero =
+                    await _repo.ObtenerSiguienteNumeroAsync(
+                        pago.ContratoId);
 
+                if (!ModelState.IsValid)
+                {
+                    ViewBag.EsMulta = multa;
+                    return View(pago);
+                }
 
-        // GET /Pagos/Edit/5  (editar solo concepto)
+                pago.Detalle = pago.Detalle.Trim();
+                pago.Anulado = false;
+
+                var id =
+                    await _repo.CrearAsync(pago);
+
+                var usuario =
+                    ObtenerNombreUsuario();
+
+                AuditoriaArchivo.RegistrarPago(
+                    id,
+                    "creado",
+                    usuario);
+                TempData["Msg"] =
+                     $"Pago N.º {pago.Numero} registrado.";
+
+                return RedirectToAction(
+                    nameof(Index),
+                    new { contratoId = pago.ContratoId });
+            }
+
+        // Busca un pago y muestra el formulario para editar su concepto.
         public async Task<IActionResult> Edit(int id)
         {
             var pago = await _repo.ObtenerPorIdAsync(id);
-            if (pago == null) return NotFound();
+
+            if (pago == null)
+                return NotFound();
+
             if (pago.Anulado)
             {
-                TempData["Msg"] = "No se puede editar un pago anulado.";
-                var contratoId = await _repo.ObtenerContratoIdAsync(id);
-                return RedirectToAction(nameof(Index), new { contratoId });
+                TempData["Msg"] =
+                    "No se puede editar un pago anulado.";
+
+                var contratoId =
+                    await _repo.ObtenerContratoIdAsync(id);
+
+                return RedirectToAction(
+                    nameof(Index),
+                    new { contratoId });
             }
+
             return View(pago);
         }
 
-        // POST /Pagos/Edit/5  (guardar solo concepto)
-        [HttpPost, ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, [Bind("Id,ContratoId,Detalle")] Pago x)
+        // Actualiza solamente el concepto de un pago que no está anulado.
+           [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit(
+            int id,
+            [Bind("Id,Detalle")] Pago pago)
         {
-            if (id != x.Id) return NotFound();
-            if (!ModelState.IsValid) return View(x);
+            if (id != pago.Id)
+                return BadRequest();
 
-            var ok = await _repo.EditarConceptoAsync(id, x.Detalle);
-            if (!ok) return NotFound();
+            var pagoOriginal =
+                await _repo.ObtenerPorIdAsync(id);
 
-            // NUEVO: armo mensaje con persona
-            var info = await _repo.ObtenerResumenPagoAsync(id);
-            TempData["Msg"] = $"Pago N° {info.Numero} de {info.InquilinoNombre} actualizado.";
+            if (pagoOriginal == null)
+                return NotFound();
 
-            return RedirectToAction(nameof(Index), new { contratoId = x.ContratoId });
+            if (pagoOriginal.Anulado)
+            {
+                TempData["Msg"] =
+                    "No se puede editar un pago anulado.";
+
+                return RedirectToAction(
+                    nameof(Index),
+                    new
+                    {
+                        contratoId = pagoOriginal.ContratoId
+                    });
+            }
+
+            if (string.IsNullOrWhiteSpace(pago.Detalle))
+            {
+                ModelState.Clear();
+
+                ModelState.AddModelError(
+                    nameof(Pago.Detalle),
+                    "El detalle es obligatorio.");
+
+                pagoOriginal.Detalle = pago.Detalle;
+
+                return View(pagoOriginal);
+            }
+
+            var actualizado =
+                await _repo.EditarConceptoAsync(
+                    id,
+                    pago.Detalle.Trim());
+
+            if (!actualizado)
+                return NotFound();
+
+            TempData["Msg"] =
+                $"Pago N.º {pagoOriginal.Numero} actualizado.";
+
+            return RedirectToAction(
+                nameof(Index),
+                new
+                {
+                    contratoId = pagoOriginal.ContratoId
+                });
         }
 
-
-
-        // GET /Pagos/Delete/5
+        // Busca un pago y muestra la confirmación para anularlo.
+        [Authorize(Policy = "EsAdmin")]
         public async Task<IActionResult> Delete(int id)
         {
-            var x = await _repo.ObtenerPorIdAsync(id);
-            if (x == null) return NotFound();
-            return View(x);
+            var pago = await _repo.ObtenerPorIdAsync(id);
+
+            if (pago == null)
+                return NotFound();
+
+            return View(pago);
         }
 
-        // POST /Pagos/Delete/5  (marca como Anulado)
-       [HttpPost, ActionName("Delete"), ValidateAntiForgeryToken]
-public async Task<IActionResult> DeleteConfirmed(int id)
-{
-    var ok = await _repo.AnularAsync(id);
-    if (!ok) return NotFound();
+       // Anula un pago y registra qué usuario realizó la operación.
+        [HttpPost]
+        [ActionName("Delete")]
+        [ValidateAntiForgeryToken]
+        [Authorize(Policy = "EsAdmin")]
+        public async Task<IActionResult> DeleteConfirmed(int id)
+        {
+            var pago = await _repo.ObtenerPorIdAsync(id);
 
-    // 🔎 AUDITORÍA: anulado por
-    var userName = User.Identity?.Name ?? "Desconocido";
-    AuditoriaArchivo.RegistrarPago(id, "anulado", userName);
+            if (pago == null)
+                return NotFound();
 
-    var info = await _repo.ObtenerResumenPagoAsync(id);
-    TempData["Msg"] = $"Pago N° {info.Numero} de {info.InquilinoNombre} anulado.";
+            if (pago.Anulado)
+            {
+                TempData["Msg"] =
+                    "El pago ya se encuentra anulado.";
 
-    return RedirectToAction(nameof(Index), new { contratoId = info.ContratoId });
-}
+                return RedirectToAction(
+                    nameof(Index),
+                    new { contratoId = pago.ContratoId });
+            }
 
+            var ok = await _repo.AnularAsync(id);
+
+            if (!ok)
+                return NotFound();
+
+            var usuario = ObtenerNombreUsuario();
+
+            AuditoriaArchivo.RegistrarPago(
+                id,
+                "anulado",
+                usuario);
+
+            TempData["Msg"] =
+                $"Pago N.º {pago.Numero} anulado.";
+
+            return RedirectToAction(
+                nameof(Index),
+                new { contratoId = pago.ContratoId });
+        }
+
+        // Muestra todos los pagos correspondientes a un contrato.
         public async Task<IActionResult> Index(int contratoId)
         {
-            var lista = await _repo.ListarPorContratoAsync(contratoId);
+            var lista =
+                await _repo.ListarPorContratoAsync(contratoId);
+
             ViewBag.ContratoId = contratoId;
 
-            // NUEVO: nombre del inquilino para mostrar en la tabla
-            ViewBag.InquilinoNombre = await _repo.ObtenerInquilinoNombrePorContratoAsync(contratoId);
+            ViewBag.InquilinoNombre =
+                await _repo.ObtenerInquilinoNombrePorContratoAsync(
+                    contratoId);
 
             return View(lista);
         }
 
-        // GET: /Pagos/Details/5
-       // GET: /Pagos/Details/5
-public async Task<IActionResult> Details(int id)
-{
-    var x = await _repo.ObtenerPorIdAsync(id);
-    if (x == null) return NotFound();
+        // Muestra los datos de un pago junto con su información de auditoría.
+        public async Task<IActionResult> Details(int id)
+        {
+            var pago = await _repo.ObtenerPorIdAsync(id);
 
-    // 🔎 Obtener auditoría
-    var a = AuditoriaArchivo.ObtenerAuditoriaPago(id);
-    ViewBag.CreadoPor = a.CreadoPor;
-    ViewBag.FechaCreado = a.FechaCreado?.ToString("g");
-    ViewBag.AnuladoPor = a.AnuladoPor;
-    ViewBag.FechaAnulado = a.FechaAnulado?.ToString("g");
+            if (pago == null)
+                return NotFound();
 
-    return View(x);
-}
+            var auditoria =
+                AuditoriaArchivo.ObtenerAuditoriaPago(id);
 
+            ViewBag.CreadoPor = auditoria.CreadoPor;
+            ViewBag.FechaCreado =
+                auditoria.FechaCreado?.ToString("g");
 
+            ViewBag.AnuladoPor = auditoria.AnuladoPor;
+            ViewBag.FechaAnulado =
+                auditoria.FechaAnulado?.ToString("g");
 
+            return View(pago);
+        }
+
+        // Calcula la multa según el tiempo cumplido del contrato.
+        private static decimal CalcularMulta(Contrato contrato)
+        {
+            
+            var duracionTotal =
+                (contrato.FechaFin.Date -
+                 contrato.FechaInicio.Date).TotalDays;
+
+            var tiempoCumplido =
+                (contrato.TerminacionAnticipada.Value.Date -
+                 contrato.FechaInicio.Date).TotalDays;
+
+            var mesesMulta =
+                tiempoCumplido < duracionTotal / 2.0
+                    ? 2
+                    : 1;
+
+            return mesesMulta * contrato.MontoMensual;
+        }
+
+        // Obtiene el nombre del usuario autenticado para la auditoría.
+        private string ObtenerNombreUsuario()
+        {
+            var nombre =
+                User.FindFirst(ClaimTypes.GivenName)?.Value;
+
+            var apellido =
+                User.FindFirst(ClaimTypes.Surname)?.Value;
+
+            var nombreCompleto =
+                $"{nombre} {apellido}".Trim();
+
+            if (!string.IsNullOrWhiteSpace(nombreCompleto))
+                return nombreCompleto;
+
+            return User.Identity?.Name ?? "Desconocido";
+        }
     }
 }

@@ -1,9 +1,13 @@
 @model InmobiliariaAdo.Models.TipoInmueble
+
 @{
     ViewData["Title"] = "Eliminar Tipo de Inmueble";
 }
 
 <h1>Eliminar Tipo de Inmueble</h1>
+
+<div asp-validation-summary="ModelOnly"
+     class="alert alert-danger"></div>
 
 <h3>¿Está seguro que desea eliminar este tipo?</h3>
 
@@ -14,7 +18,12 @@
 
 <form asp-action="Delete" method="post">
     <input type="hidden" asp-for="Id" />
-    <button type="submit" class="btn btn-danger">Eliminar</button>
-    <a asp-action="Index" class="btn btn-secondary">Cancelar</a>
-</form>
 
+    <button type="submit" class="btn btn-danger">
+        Eliminar
+    </button>
+
+    <a asp-action="Index" class="btn btn-secondary">
+        Cancelar
+    </a>
+</form>

@@ -1,7 +1,4 @@
-﻿/* Please see documentation at https://learn.microsoft.com/aspnet/core/client-side/bundling-and-minification
-for details on configuring this project to bundle and minify static web assets. */
-
-a.navbar-brand {
+﻿a.navbar-brand {
   white-space: normal;
   text-align: center;
   word-break: break-all;
@@ -26,6 +23,7 @@ a {
 .border-top {
   border-top: 1px solid #e5e5e5;
 }
+
 .border-bottom {
   border-bottom: 1px solid #e5e5e5;
 }
@@ -45,4 +43,27 @@ button.accept-policy {
   width: 100%;
   white-space: nowrap;
   line-height: 60px;
+}
+
+/* Navbar gris azulado */
+
+.navbar {
+  background-color: #eef2f7 !important;
+}
+
+.bg-white {
+  background-color: #eef2f7 !important;
+}
+
+/* Botones que antes eran verdes */
+
+.btn-success {
+  color: #fff !important;
+  background-color: #4f8edc !important;
+  border-color: #4f8edc !important;
+}
+
+.btn-success:hover {
+  background-color: #3f7ec8 !important;
+  border-color: #3f7ec8 !important;
 }

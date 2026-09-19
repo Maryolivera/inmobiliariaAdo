@@ -5,15 +5,10 @@
 
 <h1>Tipos de Inmueble</h1>
 
-@if (TempData["ErrorMessage"] != null)
-{
-    <div class="alert alert-danger">
-        @TempData["ErrorMessage"]
-    </div>
-}
+
 
 <p>
-    <a asp-action="Create" class="btn btn-success">+ Nuevo Tipo</a>
+    <a asp-action="Create" class="btn btn-primary">+ Nuevo Tipo</a>
 </p>
 
 <table class="table">
